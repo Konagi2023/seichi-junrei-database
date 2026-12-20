@@ -1,0 +1,99 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聖地巡礼データベース</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#243247;--muted:#65758a;--line:#dce4ed;--blue:#245f9b;--pale:#eef5fc}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:linear-gradient(120deg,#173b63,#286da0);color:white;padding:23px}header>div,main{max-width:1200px;margin:auto}h1{font-size:clamp(23px,4vw,33px);margin:0}header p{margin:7px 0 0;color:#e1edf8}
+main{padding:20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);gap:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 5px 20px #173b630b}
+h2{font-size:18px;margin:0 0 8px}.hint,.note{font-size:12px;color:var(--muted);line-height:1.65}
+#map{height:min(70vh,680px);min-height:430px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.selected{font-size:23px;font-weight:750;margin:4px 0 14px}.list{display:grid;gap:9px;margin-bottom:16px}
+.item{border:1px solid var(--line);border-radius:10px;padding:11px;line-height:1.45}
+.item a{color:#1763a6;font-weight:650;text-decoration:none;overflow-wrap:anywhere}.item a:hover{text-decoration:underline}
+.item small{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.empty{border:1px dashed #cbd6e2;border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.editor{border-top:1px solid var(--line);padding-top:14px}h3{font-size:15px;margin:0 0 9px}
+label{display:block;font-size:12px;font-weight:650;color:#53657a;margin:10px 0 5px}
+input{width:100%;padding:10px;border:1px solid #cbd6e2;border-radius:9px;font:inherit;font-size:14px}
+.actions,.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.action{border:0;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;background:var(--blue);color:white}
+.secondary{background:#edf2f7;color:#34465c}.danger{background:#fff0ed;color:#a33e2d}
+.small{border:0;border-radius:7px;padding:5px 7px;background:#edf2f7;color:#34465c;cursor:pointer;font-size:11px}
+.item-row{display:flex;gap:8px;align-items:flex-start}.item-row>div:first-child{min-width:0;flex:1}
+.tools{border-top:1px solid var(--line);padding-top:13px;margin-top:15px}
+footer{text-align:center;color:#8390a0;font-size:11px;padding:0 18px 24px}
+@media(max-width:820px){main{grid-template-columns:1fr;padding:12px;gap:12px}header{padding:19px}.panel{padding:13px}#map{height:55vh;min-height:380px}}
+.leaflet-container{font-family:inherit}.pref-label{font-size:10px;font-weight:700;color:#30445a;text-shadow:0 1px 3px white,1px 0 3px white,-1px 0 3px white,0 -1px 3px white;white-space:nowrap}
+</style></head><body><header><div><h1>聖地巡礼データベース</h1><p>地図上の都道府県を選んで、その都道府県の聖地に関連する記事を登録・閲覧できます。</p><p style="font-size:11px;margin-top:7px">閲覧専用</p></div></header>
+<main><section class="panel"><h2>都道府県マップ</h2><p class="hint">県境で区切られた地図をクリックすると、その都道府県の関連記事が表示されます。地図は拡大・縮小できます。</p><div id="map"></div>
+<p class="note">地図データ：国土交通省「国土数値情報 行政区域データ」（共同通信社による加工データ）。</p></section>
+<section class="panel"><h2>関連記事</h2><div class="selected" id="prefName">北海道</div><div class="list" id="list"><div class="empty">地図から都道府県を選択してください。</div></div>
+<div class="tools"><button class="action secondary" id="load">記事データを読み込む</button><input hidden type="file" id="file" accept=".json,application/json"></div>
+<p class="note">閲覧専用ページです。記事の追加・編集・削除はできません。管理者から受け取ったJSONデータを読み込んで表示できます。</p></section></main>
+<footer>聖地巡礼データベース</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const PREFS = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"];
+const GEO_URL = "https://cdn.jsdelivr.net/gh/kyodo-official/japan-choropleth@main/data/geojson/prefectures.geojson";
+const isAdmin = false;
+let selected = "北海道", editing = null, articles = {};
+const map = L.map("map",{zoomControl:true,scrollWheelZoom:false}).setView([37.2,137.8],5);
+// 背景タイルは使わず、都道府県ポリゴンだけを表示します。
+const layerStyle = f => ({color:"#ffffff",weight:1.4,opacity:1,fillColor:"#76a9d8",fillOpacity:.82});
+function featureName(f){
+ const p=f.properties||{};
+ let n=p.name||p.N03_001||p.prefecture||p.NAME_1||"";
+ if(PREFS.includes(n)) return n;
+ const id=String(f.id||p.id||p.code||p.N03_007||"").padStart(2,"0");
+ const byCode={"01":"北海道","02":"青森県","03":"岩手県","04":"宮城県","05":"秋田県","06":"山形県","07":"福島県","08":"茨城県","09":"栃木県","10":"群馬県","11":"埼玉県","12":"千葉県","13":"東京都","14":"神奈川県","15":"新潟県","16":"富山県","17":"石川県","18":"福井県","19":"山梨県","20":"長野県","21":"岐阜県","22":"静岡県","23":"愛知県","24":"三重県","25":"滋賀県","26":"京都府","27":"大阪府","28":"兵庫県","29":"奈良県","30":"和歌山県","31":"鳥取県","32":"島根県","33":"岡山県","34":"広島県","35":"山口県","36":"徳島県","37":"香川県","38":"愛媛県","39":"高知県","40":"福岡県","41":"佐賀県","42":"長崎県","43":"熊本県","44":"大分県","45":"宮崎県","46":"鹿児島県","47":"沖縄県"};
+ return byCode[id]||n;
+}
+function styleFeature(f){const n=featureName(f);return {...layerStyle(f),fillColor:n===selected?"#f0a24a":((articles[n]||[]).length?"#79b9a0":"#76a9d8"),fillOpacity:.88};}
+let geoLayer;
+function selectPref(n){if(!PREFS.includes(n))return;selected=n;if(geoLayer)geoLayer.setStyle(styleFeature);renderList();}
+function renderList(){
+ document.getElementById("prefName").textContent=selected;
+ const list=document.getElementById("list");list.innerHTML="";
+ const rows=articles[selected]||[];
+ if(!rows.length){list.innerHTML='<div class="empty">この都道府県の記事はまだ登録されていません。</div>';return;}
+ rows.forEach((a,i)=>{
+  const d=document.createElement("div");d.className="item";
+  if(isAdmin){
+   d.innerHTML=`<div class="item-row"><div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title||a.url)}</a><small>${esc(a.url)}</small></div><div class="actions"><button class="small" data-edit="${i}">編集</button><button class="small" data-del="${i}">削除</button></div></div>`;
+  }else{
+   d.innerHTML=`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title||a.url)}</a><small>${esc(a.url)}</small>`;
+  }
+  list.appendChild(d);
+ });
+ if(isAdmin){
+  list.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editArticle(+b.dataset.edit));
+  list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{let i=+b.dataset.del;if(confirm("この記事を削除しますか？")){articles[selected].splice(i,1);renderAll();}});
+ }
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderAll(){renderList();if(geoLayer)geoLayer.setStyle(styleFeature);}
+function editArticle(i){editing=i;title.value=articles[selected][i].title||"";url.value=articles[selected][i].url;formHeading.textContent="記事を編集";save.textContent="変更を保存";cancel.hidden=false;title.focus();}
+function resetForm(){editing=null;title.value="";url.value="";formHeading.textContent="記事を追加";save.textContent="追加する";cancel.hidden=true;}
+async function loadJsonFile(file){const obj=JSON.parse(await file.text());if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error("形式が不正です");for(const [k,v] of Object.entries(obj)){if(!PREFS.includes(k)||!Array.isArray(v)||v.some(x=>!x||typeof x.url!=="string"))throw Error("都道府県またはURLの形式が不正です");}articles=obj;renderAll();}
+fetch(GEO_URL).then(r=>{if(!r.ok)throw Error("地図データを取得できません");return r.json();}).then(data=>{
+ geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:(f,l)=>{
+  const n=featureName(f);if(!PREFS.includes(n))return;
+  l.bindTooltip(n,{sticky:true});
+  l.on({mouseover:e=>{if(n!==selected)e.target.setStyle({weight:2.5,fillOpacity:1});},mouseout:e=>geoLayer.resetStyle(e.target),click:()=>selectPref(n)});
+ }}).addTo(map);
+ map.fitBounds(geoLayer.getBounds(),{padding:[8,8]});
+}).catch(e=>{document.getElementById("map").innerHTML='<div style="padding:20px;color:#9b382b">地図データを読み込めませんでした。インターネット接続を確認して再読み込みしてください。</div>';});
+if(isAdmin){
+ document.getElementById("save").onclick=()=>{let t=title.value.trim(),u=url.value.trim();try{let p=new URL(u);if(!["http:","https:"].includes(p.protocol))throw 0;}catch{alert("http:// または https:// から始まる正しいURLを入力してください。");return;}articles[selected]??=[];const a={title:t||u,url:u};if(editing===null)articles[selected].push(a);else articles[selected][editing]=a;resetForm();renderAll();};
+ document.getElementById("cancel").onclick=resetForm;
+ document.getElementById("export").onclick=()=>{const blob=new Blob([JSON.stringify(articles,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="articles.json";a.click();URL.revokeObjectURL(a.href);};
+ document.getElementById("import").onclick=()=>file.click();
+ file.onchange=async e=>{if(!e.target.files[0])return;try{await loadJsonFile(e.target.files[0]);}catch{alert("JSONファイルを読み込めませんでした。");}e.target.value="";};
+}else{
+ document.getElementById("load").onclick=()=>file.click();
+ file.onchange=async e=>{if(!e.target.files[0])return;try{await loadJsonFile(e.target.files[0]);}catch{alert("記事データを読み込めませんでした。");}e.target.value="";};
+ // Public data can be placed beside index.html as articles.json.
+ fetch("./articles.json").then(r=>r.ok?r.json():{}).then(obj=>{if(obj&&typeof obj==="object"){articles=obj;renderAll();}}).catch(()=>{});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+</script></body></html>
