@@ -35,14 +35,14 @@ footer{text-align:center;color:#8390a0;font-size:11px;padding:0 18px 24px}
 .region-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
 .region-box{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfdff}
 .region-title{font-size:20px;font-weight:800;margin:0 0 10px;color:#254b70}
-.pref-buttons{display:flex;flex-wrap:wrap;gap:7px}
-.pref-button{border:1px solid #cbd8e5;background:#fff;border-radius:8px;padding:8px 11px;color:#243247;font:inherit;font-size:15px;cursor:pointer}
-.pref-button:hover,.pref-button.active{background:#e8f2fc;border-color:#3979b2;color:#174d7d}
+.pref-buttons{display:flex;flex-wrap:wrap;gap:8px 16px;line-height:2}
+.pref-button{border:0;background:transparent;padding:2px 0;color:#1763a6;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pref-button:hover,.pref-button.active{color:#b45309;font-weight:800;background:transparent}
 @media(max-width:1100px){.region-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.region-grid{grid-template-columns:1fr}.pref-button{font-size:14px}}
 </style></head><body><header><div><h1>聖地巡礼データベース</h1><p>地図上の都道府県を選んで、その都道府県の聖地に関する記事を閲覧できます。</p><p style="font-size:11px;margin-top:7px">閲覧専用</p></div></header>
 <main><section class="panel"><h2>① 日本地図から探す</h2><p class="hint">都道府県をクリックして関連記事を表示できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
-<p class="note">地図データ：国土交通省「国土数値情報 行政区域データ」（共同通信社による加工データ）。</p><div class="pref-search"><h2>② 都道府県名から探す</h2><p class="hint">都道府県名をクリックすると、関連記事欄が切り替わります。</p><div id="prefDirectory" class="region-grid"></div></div></section>
+<p class="note">地図データ：国土交通省「国土数値情報 行政区域データ」（共同通信社による加工データ）。</p><div class="pref-search" style="margin-top:28px;padding-top:22px;border-top:2px solid var(--line)"><h2>② 都道府県名から探す</h2><p class="hint">番号順に47都道府県を掲載しています。都道府県名をクリックすると、右側の「関連記事」にその県の記事が表示されます。</p><div id="prefDirectory" class="region-grid"></div></div></section>
 <section class="panel side-panel"><h2>関連記事</h2><div class="selected" id="prefName">北海道</div><div class="list" id="list"><div class="empty">地図から都道府県を選択してください。</div></div>
 <div class="tools"><button class="action secondary" id="load">記事データを読み込む</button><input hidden type="file" id="file" accept=".json,application/json"></div>
 <p class="note">閲覧専用ページです。記事の追加・編集・削除はできません。管理者から受け取ったJSONデータを読み込んで表示できます。</p></section></main>
