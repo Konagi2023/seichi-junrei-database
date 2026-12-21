@@ -32,14 +32,13 @@ footer{text-align:center;color:#8390a0;font-size:11px;padding:0 18px 24px}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:12px;gap:14px}.side-panel{position:static}header{padding:16px}.panel{padding:14px}#map{height:68vh;min-height:460px}}
 .leaflet-container{font-family:inherit}.pref-label{font-size:10px;font-weight:700;color:#30445a;text-shadow:0 1px 3px white,1px 0 3px white,-1px 0 3px white,0 -1px 3px white;white-space:nowrap}
 
-.region-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
-.region-box{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfdff}
-.region-title{font-size:20px;font-weight:800;margin:0 0 10px;color:#254b70}
-.pref-buttons{display:flex;flex-wrap:wrap;gap:8px 16px;line-height:2}
-.pref-button{border:0;background:transparent;padding:2px 0;color:#1763a6;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.region-grid{display:block;margin-top:12px}
+.region-box{padding:12px 4px 14px;border-bottom:1px solid var(--line);background:transparent}
+.region-title{font-size:20px;font-weight:800;margin:0 0 7px;color:#254b70}
+.pref-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;line-height:2.15}
+.pref-button{border:0;background:transparent;padding:2px 0;color:#1763a6;font:inherit;font-size:17px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pref-button:hover,.pref-button.active{color:#b45309;font-weight:800;background:transparent}
-@media(max-width:1100px){.region-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.region-grid{grid-template-columns:1fr}.pref-button{font-size:14px}}
+@media(max-width:600px){.pref-button{font-size:15px}.region-title{font-size:18px}}
 </style></head><body><header><div><h1>聖地巡礼データベース</h1><p>地図上の都道府県を選んで、その都道府県の聖地に関する記事を閲覧できます。</p><p style="font-size:11px;margin-top:7px">閲覧専用</p></div></header>
 <main><section class="panel"><h2>① 日本地図から探す</h2><p class="hint">都道府県をクリックして関連記事を表示できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
 <p class="note">地図データ：国土交通省「国土数値情報 行政区域データ」（共同通信社による加工データ）。</p><div class="pref-search" style="margin-top:28px;padding-top:22px;border-top:2px solid var(--line)"><h2>② 都道府県名から探す</h2><p class="hint">番号順に47都道府県を掲載しています。都道府県名をクリックすると、右側の「関連記事」にその県の記事が表示されます。</p><div id="prefDirectory" class="region-grid"></div></div></section>
@@ -52,7 +51,7 @@ const PREFS = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", 
 const GEO_URL = "https://cdn.jsdelivr.net/gh/kyodo-official/japan-choropleth@main/data/geojson/prefectures.geojson";
 
 const REGIONS = [
- ["北海道",["北海道"]],["東北地方",["青森県","岩手県","宮城県","秋田県","山形県","福島県"]],
+ ["北海道地方",["北海道"]],["東北地方",["青森県","岩手県","宮城県","秋田県","山形県","福島県"]],
  ["関東地方",["茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県"]],
  ["中部地方",["新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県"]],
  ["近畿地方",["三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県"]],
@@ -87,12 +86,14 @@ function renderDirectory(){
   const buttons=document.createElement("div");buttons.className="pref-buttons";
   prefs.forEach(pref=>{
    const b=document.createElement("button");b.type="button";b.className="pref-button";b.dataset.pref=pref;
-   b.textContent=String(PREFS.indexOf(pref)+1).padStart(2,"0")+" "+pref;
+   b.textContent=String(PREFS.indexOf(pref)+1)+"．"+pref;
    b.onclick=()=>selectPref(pref);buttons.appendChild(b);
   });
   box.appendChild(buttons);root.appendChild(box);
  });
 }
+
+renderDirectory();
 
 function renderList(){
  document.getElementById("prefName").textContent=selected;
