@@ -39,12 +39,23 @@ footer{text-align:center;color:#8390a0;font-size:11px;padding:0 18px 24px}
 .pref-button{border:0;background:transparent;padding:2px 0;color:#1763a6;font:inherit;font-size:17px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pref-button:hover,.pref-button.active{color:#b45309;font-weight:800;background:transparent}
 @media(max-width:600px){.pref-button{font-size:15px}.region-title{font-size:18px}}
+.year-grid,.genre-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.year-link,.genre-button{display:inline-block;border:1px solid var(--line);border-radius:9px;background:#f7faff;color:#1763a6;padding:10px 15px;font:inherit;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
+.year-link:hover,.genre-button:hover,.genre-button.active{background:#e7f1fb;border-color:#8eb5d8;color:#174d7d}
+.section-extra{margin-top:28px;padding-top:22px;border-top:2px solid var(--line)}
 </style></head><body><header><div><h1>聖地巡礼データベース</h1><p>このサイトはnote「アニメ・漫画聖地データベース　~オオサンショウウオと旅する聖地巡礼者~」(https://note.com/petal_of_lily)の記事をいろいろな観点から検索できるページです。</p><p style="font-size:11px;margin-top:7px">閲覧専用</p></div></header>
 <main><section class="panel"><h2>① 日本地図から探す</h2><p class="hint">地図中の都道府県をクリックすると、その都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
-<p class="note">地図データの出典：地図データの出典：一般社団法人共同通信社「japan-choropleth」の都道府県ポリゴンデータを使用。
+<p class="note">地図データの出典：一般社団法人共同通信社「japan-choropleth」の都道府県ポリゴンデータを使用。
 国土交通省 国土数値情報「行政区域データ 2025年版」（CC BY 4.0）を加工したデータです。
 加工データ公開元：https://github.com/kyodo-official/japan-choropleth
-原典：国土交通省 国土数値情報「行政区域データ 2025年版」。</p><div class="pref-search" style="margin-top:28px;padding-top:22px;border-top:2px solid var(--line)"><h2>② 都道府県名から探す</h2><p class="hint">北から47都道府県を掲載しています。都道府県名をクリックすると、右側の「関連記事」にその県の記事が表示されます。</p><div id="prefDirectory" class="region-grid"></div></div></section>
+原典：国土交通省 国土数値情報「行政区域データ 2025年版」。</p><div class="pref-search" style="margin-top:28px;padding-top:22px;border-top:2px solid var(--line)"><h2>② 都道府県名から探す</h2><p class="hint">北から47都道府県を掲載しています。都道府県名をクリックすると、右側の「関連記事」にその都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。</p><div id="prefDirectory" class="region-grid"></div></div>
+<div class="section-extra"><h2>③ アニメの放送年から探す</h2>
+<p class="hint">アニメの放送年代から聖地巡礼記事を探せます。劇場版含めて続編がいくつか作られた作品はどの続編が放送された年からも探せます。漫画作品に関しては第１巻刊行年から検索できます。</p>
+<div id="yearDirectory" class="year-grid"></div></div>
+<div class="section-extra"><h2>④ 聖地のジャンルから探す</h2>
+<p class="hint">聖地のジャンルを選択すると、右側の「関連記事」に該当する聖地巡礼記事が表示されます。</p>
+<div id="genreDirectory" class="genre-grid"></div></div>
+</section>
 <section class="panel side-panel"><h2>関連記事</h2><div class="selected" id="prefName">北海道</div><div class="list" id="list"><div class="empty">地図から都道府県を選択してください。</div></div>
 <div class="tools"><button class="action secondary" id="load">記事データを読み込む</button><input hidden type="file" id="file" accept=".json,application/json"></div>
 <p class="note"></p></section></main>
@@ -62,6 +73,7 @@ const REGIONS = [
  ["九州・沖縄地方",["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"]]
 ];
 const REGION_COLORS={"北海道":"#8bb8df","東北地方":"#8fc7b5","関東地方":"#e8b77c","中部地方":"#b4a3d8","近畿地方":"#e59b9b","中国地方":"#a7c7df","四国地方":"#c5bd80","九州・沖縄地方":"#d7a8c8"};
+const GENRES = ["海","お城","博物館","聖地巡礼の定番","特急"];
 const PREF_REGION=Object.fromEntries(REGIONS.flatMap(([r,ps])=>ps.map(p=>[p,r])));
 
 const isAdmin = false;
@@ -79,7 +91,10 @@ function featureName(f){
 }
 function styleFeature(f){const n=featureName(f);return {...layerStyle(f),fillColor:n===selected?"#f0a24a":(REGION_COLORS[PREF_REGION[n]]||"#76a9d8"),fillOpacity:.9};}
 let geoLayer;
-function selectPref(n){if(!PREFS.includes(n))return;selected=n;if(geoLayer)geoLayer.setStyle(styleFeature);renderList();document.querySelectorAll(".pref-button").forEach(b=>b.classList.toggle("active",b.dataset.pref===n));}
+function selectPref(n){if(!PREFS.includes(n))return;selected=n;if(geoLayer)geoLayer.setStyle(styleFeature);renderList();document.querySelectorAll(".pref-button").forEach(b=>b.classList.toggle("active",b.dataset.pref===n));document.querySelectorAll(".genre-button").forEach(b=>b.classList.remove("active"));}
+function selectGenre(n){if(!GENRES.includes(n))return;selected=n;renderList();document.querySelectorAll(".pref-button").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".genre-button").forEach(b=>b.classList.toggle("active",b.dataset.genre===n));}
+function renderYearDirectory(){const root=document.getElementById("yearDirectory");if(!root)return;for(let year=2027;year>=2000;year--){const a=document.createElement("a");a.className="year-link";a.textContent=year+"年";a.href="years/"+year+".html";root.appendChild(a);}}
+function renderGenreDirectory(){const root=document.getElementById("genreDirectory");if(!root)return;GENRES.forEach(genre=>{const b=document.createElement("button");b.type="button";b.className="genre-button";b.dataset.genre=genre;b.textContent=genre;b.onclick=()=>selectGenre(genre);root.appendChild(b);root.appendChild(document.createTextNode(" "));});}
 
 function renderDirectory(){
  const root=document.getElementById("prefDirectory");if(!root)return;
@@ -97,6 +112,8 @@ function renderDirectory(){
 }
 
 renderDirectory();
+renderYearDirectory();
+renderGenreDirectory();
 
 function renderList(){
  document.getElementById("prefName").textContent=selected;
@@ -121,7 +138,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function renderAll(){renderList();if(geoLayer)geoLayer.setStyle(styleFeature);}
 function editArticle(i){editing=i;title.value=articles[selected][i].title||"";url.value=articles[selected][i].url;formHeading.textContent="記事を編集";save.textContent="変更を保存";cancel.hidden=false;title.focus();}
 function resetForm(){editing=null;title.value="";url.value="";formHeading.textContent="記事を追加";save.textContent="追加する";cancel.hidden=true;}
-async function loadJsonFile(file){const obj=JSON.parse(await file.text());if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error("形式が不正です");for(const [k,v] of Object.entries(obj)){if(!PREFS.includes(k)||!Array.isArray(v)||v.some(x=>!x||typeof x.url!=="string"))throw Error("都道府県またはURLの形式が不正です");}articles=obj;renderAll();}
+async function loadJsonFile(file){const obj=JSON.parse(await file.text());if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error("形式が不正です");for(const [k,v] of Object.entries(obj)){if((!PREFS.includes(k)&&!GENRES.includes(k))||!Array.isArray(v)||v.some(x=>!x||typeof x.url!=="string"))throw Error("都道府県・ジャンルまたはURLの形式が不正です");}articles=obj;renderAll();}
 fetch(GEO_URL).then(r=>{if(!r.ok)throw Error("地図データを取得できません");return r.json();}).then(data=>{
  geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:(f,l)=>{
   const n=featureName(f);if(!PREFS.includes(n))return;
