@@ -15,7 +15,7 @@ h2{font-size:23px;margin:0 0 10px}.hint,.note{font-size:15px;color:var(--muted);
 /* 地図エリアの高さを大きく */
 #map{height:min(84vh,940px);min-height:620px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .selected{font-size:26px;font-weight:750;margin:4px 0 14px}.list{display:grid;gap:11px;margin-bottom:16px}
-.item{border:1px solid var(--line);border-radius:10px;padding:14px;line-height:1.6;font-size:16px}
+.item{border:1px solid var(--line);border-radius:10px;padding:14px;line-height:1.6;font-size:16px}.item-content{display:flex;gap:10px;align-items:flex-start}.item-thumb{width:76px;height:52px;flex:0 0 76px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#f1f4f8}.item-text{min-width:0;flex:1}
 .item a{color:#1763a6;font-weight:650;text-decoration:none;overflow-wrap:anywhere}.item a:hover{text-decoration:underline}
 .item small{display:block;color:var(--muted);font-size:13px;margin-top:5px;overflow-wrap:anywhere}
 .empty{border:1px dashed #cbd6e2;border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:15px}
@@ -125,7 +125,9 @@ function renderList(){
   if(isAdmin){
    d.innerHTML=`<div class="item-row"><div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title||a.url)}</a><small>${esc(a.url)}</small></div><div class="actions"><button class="small" data-edit="${i}">編集</button><button class="small" data-del="${i}">削除</button></div></div>`;
   }else{
-   d.innerHTML=`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title||a.url)}</a><small>${esc(a.url)}</small>`;
+   const imageUrl=safeImageUrl(a.image);
+   const thumbnail=imageUrl?`<img class="item-thumb" src="${esc(imageUrl)}" alt="" loading="lazy">`:"";
+   d.innerHTML=`<div class="item-content">${thumbnail}<div class="item-text"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title||a.url)}</a><small>${esc(a.url)}</small></div></div>`;
   }
   list.appendChild(d);
  });
@@ -134,6 +136,7 @@ function renderList(){
   list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{let i=+b.dataset.del;if(confirm("この記事を削除しますか？")){articles[selected].splice(i,1);renderAll();}});
  }
 }
+function safeImageUrl(value){if(typeof value!=="string"||!value.trim())return "";try{const u=new URL(value,location.href);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderAll(){renderList();if(geoLayer)geoLayer.setStyle(styleFeature);}
 function editArticle(i){editing=i;title.value=articles[selected][i].title||"";url.value=articles[selected][i].url;formHeading.textContent="記事を編集";save.textContent="変更を保存";cancel.hidden=false;title.focus();}
