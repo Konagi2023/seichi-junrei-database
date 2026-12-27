@@ -39,12 +39,27 @@ footer{text-align:center;color:#8390a0;font-size:11px;padding:0 18px 24px}
 .pref-button{border:0;background:transparent;padding:2px 0;color:#1763a6;font:inherit;font-size:17px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pref-button:hover,.pref-button.active{color:#b45309;font-weight:800;background:transparent}
 @media(max-width:600px){.pref-button{font-size:15px}.region-title{font-size:18px}}
-.year-grid,.genre-grid{display:flex;flex-direction:column;gap:10px;margin-top:12px}.year-row{display:flex;flex-wrap:nowrap;gap:10px}
-.year-link,.genre-button{display:inline-block;border:1px solid var(--line);border-radius:9px;background:#f7faff;color:#1763a6;padding:10px 15px;font:inherit;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
-.year-link:hover,.genre-button:hover,.genre-button.active{background:#e7f1fb;border-color:#8eb5d8;color:#174d7d}
+.year-grid{display:flex;flex-direction:column;gap:10px;margin-top:12px}.year-row{display:flex;flex-wrap:nowrap;gap:10px}
+.year-link{display:inline-block;border:1px solid var(--line);border-radius:9px;background:#f7faff;color:#1763a6;padding:10px 15px;font:inherit;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
+.year-link:hover{background:#e7f1fb;border-color:#8eb5d8;color:#174d7d}
+.genre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:16px}
+.genre-button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-height:255px;aspect-ratio:3/4;overflow:hidden;border:1px solid #d5dfeb;border-radius:15px;padding:0;background:#23364a;color:white;font:inherit;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 5px 16px #173b631c;isolation:isolate;transition:transform .18s,box-shadow .18s}
+.genre-button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .25s}
+.genre-button:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#071727d9);z-index:-1}
+.genre-button span{padding:16px 12px;text-align:center;text-shadow:0 1px 4px #000;letter-spacing:.03em}
+.genre-button:hover,.genre-button.active{transform:translateY(-4px);box-shadow:0 10px 22px #173b6333;outline:3px solid #8eb5d8;outline-offset:2px}
+.genre-button:hover img,.genre-button.active img{transform:scale(1.05)}
+.latest-section{margin:0 0 28px;padding:0 0 22px;border-bottom:2px solid var(--line)}
+.latest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.latest-card{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fbfdff}
+.latest-card img{width:92px;height:68px;flex:0 0 92px;object-fit:cover;border-radius:7px;background:#edf2f7}
+.latest-card a{color:#1763a6;font-weight:700;text-decoration:none;line-height:1.5;overflow-wrap:anywhere}
+.latest-card a:hover{text-decoration:underline}
+.latest-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px;overflow-wrap:anywhere}
 .section-extra{margin-top:28px;padding-top:22px;border-top:2px solid var(--line)}
+@media(max-width:600px){.genre-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.genre-button{min-height:210px;font-size:16px}.latest-grid{grid-template-columns:1fr}}
 </style></head><body><header><div><h1>聖地巡礼データベース</h1><p>このサイトはnote「アニメ・漫画聖地データベース　~オオサンショウウオと旅する聖地巡礼者~」(https://note.com/petal_of_lily)の記事をいろいろな観点から検索できるページです。</p><p style="font-size:11px;margin-top:7px">閲覧専用</p></div></header>
-<main><section class="panel"><h2>① 日本地図から探す</h2><p class="hint">地図中の都道府県をクリックすると、その都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
+<main><section class="panel"><div class="latest-section"><h2>最新記事</h2><p class="hint">都道府県別の記事データから、重複を除いて最大8件を表示します。記事を追加すると自動で反映されます（公開日時順ではなく、JSON内の登録順をもとにした表示です）。</p><div id="latestDirectory" class="latest-grid"></div></div><h2>① 日本地図から探す</h2><p class="hint">地図中の都道府県をクリックすると、その都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
 <p class="note">地図データの出典：一般社団法人共同通信社「japan-choropleth」の都道府県ポリゴンデータを使用。
 国土交通省 国土数値情報「行政区域データ 2025年版」（CC BY 4.0）を加工したデータです。
 加工データ公開元：https://github.com/kyodo-official/japan-choropleth
@@ -73,7 +88,8 @@ const REGIONS = [
  ["九州・沖縄地方",["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"]]
 ];
 const REGION_COLORS={"北海道":"#8bb8df","東北地方":"#8fc7b5","関東地方":"#e8b77c","中部地方":"#b4a3d8","近畿地方":"#e59b9b","中国地方":"#a7c7df","四国地方":"#c5bd80","九州・沖縄地方":"#d7a8c8"};
-const GENRES = ["海","お城","特撮","聖地巡礼の定番","特急・鉄道"];
+const GENRES = ["海","お城","特撮","聖地巡礼の定番","特急・鉄道","Key作品","百合作品"];
+const GENRE_IMAGES = {"海":"images/genre-sea.webp","お城":"images/genre-castle.webp","特撮":"images/genre-tokusatsu.webp","聖地巡礼の定番":"images/genre-classic.webp","特急・鉄道":"images/genre-railway.webp","Key作品":"images/genre-key.webp","百合作品":"images/genre-yuri.webp"};
 const PREF_REGION=Object.fromEntries(REGIONS.flatMap(([r,ps])=>ps.map(p=>[p,r])));
 
 const isAdmin = false;
@@ -106,7 +122,34 @@ function renderYearDirectory(){
   root.appendChild(row);
  });
 }
-function renderGenreDirectory(){const root=document.getElementById("genreDirectory");if(!root)return;GENRES.forEach(genre=>{const b=document.createElement("button");b.type="button";b.className="genre-button";b.dataset.genre=genre;b.textContent=genre;b.onclick=()=>selectGenre(genre);root.appendChild(b);root.appendChild(document.createTextNode(" "));});}
+function renderGenreDirectory(){const root=document.getElementById("genreDirectory");if(!root)return;root.innerHTML="";GENRES.forEach(genre=>{const b=document.createElement("button");b.type="button";b.className="genre-button";b.dataset.genre=genre;const img=document.createElement("img");img.src=GENRE_IMAGES[genre];img.alt="";img.loading="lazy";const label=document.createElement("span");label.textContent=genre;b.append(img,label);b.onclick=()=>selectGenre(genre);root.appendChild(b);});}
+function renderLatest(){
+ const root=document.getElementById("latestDirectory");if(!root)return;root.innerHTML="";
+ const seen=new Set(),items=[];
+ // Collect prefecture articles only (genre lists are intentionally excluded to avoid duplicates).
+ PREFS.forEach(pref=>(articles[pref]||[]).forEach(a=>{if(a&&a.url&&!seen.has(a.url)){seen.add(a.url);items.push(a);}}));
+ // Within each prefecture, the newest additions are appended to the JSON array; show those first.
+ // Reverse the complete list so later registered entries are surfaced at the top.
+ items.reverse();
+ if(!items.length){root.innerHTML='<div class="empty">記事データを読み込むと、最新記事がここに表示されます。</div>';return;}
+ items.slice(0,8).forEach(a=>{
+  const card=document.createElement("div");card.className="latest-card";
+  const imageUrl=safeImageUrl(a.image);
+  const img=document.createElement("img");img.alt="";img.loading="lazy";
+  if(imageUrl)img.src=imageUrl;else{
+   img.hidden=true;
+   fetch("https://noembed.com/embed?url="+encodeURIComponent(a.url))
+    .then(r=>r.ok?r.json():null).then(meta=>{
+     const fallback=safeImageUrl(meta&&meta.thumbnail_url);
+     if(fallback){img.src=fallback;img.hidden=false;}
+    }).catch(()=>{});
+  }
+  const text=document.createElement("div");text.style.minWidth="0";
+  const link=document.createElement("a");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=a.title||a.url;
+  const url=document.createElement("small");url.textContent=a.url;
+  text.append(link,url);card.append(img,text);root.appendChild(card);
+ });
+}
 
 function renderDirectory(){
  const root=document.getElementById("prefDirectory");if(!root)return;
@@ -160,7 +203,7 @@ function renderList(){
 }
 function safeImageUrl(value){if(typeof value!=="string"||!value.trim())return "";try{const u=new URL(value,location.href);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderAll(){renderList();if(geoLayer)geoLayer.setStyle(styleFeature);}
+function renderAll(){renderList();renderLatest();if(geoLayer)geoLayer.setStyle(styleFeature);}
 function editArticle(i){editing=i;title.value=articles[selected][i].title||"";url.value=articles[selected][i].url;formHeading.textContent="記事を編集";save.textContent="変更を保存";cancel.hidden=false;title.focus();}
 function resetForm(){editing=null;title.value="";url.value="";formHeading.textContent="記事を追加";save.textContent="追加する";cancel.hidden=true;}
 async function loadJsonFile(file){const obj=JSON.parse(await file.text());if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error("形式が不正です");for(const [k,v] of Object.entries(obj)){if((!PREFS.includes(k)&&!GENRES.includes(k))||!Array.isArray(v)||v.some(x=>!x||typeof x.url!=="string"))throw Error("都道府県・ジャンルまたはURLの形式が不正です");}articles=obj;renderAll();}
