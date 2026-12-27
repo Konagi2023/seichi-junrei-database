@@ -242,12 +242,12 @@
     {
       "title": "【聖地巡礼】『ゾンビランドサガ』聖地巡礼(佐賀県唐津市編)",
       "url": "https://note.com/petal_of_lily/n/n6a25460f06fa",
-      "image": "images/15_zonsaga2018.webp"
+      "image": "images/16_danjoru2025.webp"
     },
     {
       "title": "【聖地巡礼】男女の友情は成立する?（いや、しないっ!!）(だんじょる)聖地巡礼(宮崎県延岡市・高鍋町・宮崎市)",
       "url": "https://note.com/petal_of_lily/n/n7ed4e8e7fbeb",
-      "image": "images/16_danjoru2025.webp"
+      "image": "images/15_zonsaga2018.webp"
     },
     {
       "title": "【聖地巡礼】『AIR』聖地巡礼(兵庫県香美町編)",
@@ -290,7 +290,36 @@
       "image": "images/17_watatabe22025.webp"
     }
   ],
-  "お城": [],
+  "お城": [
+     {
+      "title": "【聖地巡礼】『綺麗にしてもらえますか。』(きにして)聖地巡礼(静岡県 熱海市)",
+      "url": "https://note.com/petal_of_lily/n/n4442ca3d28ef?magazine_key=m89d6ca1437f7",
+      "image": "https://assets.st-note.com/production/uploads/images/255403133/rectangle_large_type_2_53012db004fa7dda193feaf07adcbf8e.jpeg?width=1280"
+    },
+    {
+      "title": "【聖地巡礼】『しあわせ鳥見んぐ』 聖地巡礼(山形県 山形市・天童市編)",
+      "url": "https://note.com/petal_of_lily/n/n3e02465a559e?magazine_key=m0d4869e88bc0",
+      "image": "https://assets.st-note.com/production/uploads/images/266779061/rectangle_large_type_2_55a06ad7afbfe97ad8cb2b7437c55970.jpeg?width=1280"
+    },
+    {
+      "title": "【聖地巡礼】アニメ『こみっくがーるず』第1話聖地巡礼(福島県 白河市)",
+      "url": "https://note.com/petal_of_lily/n/n8dd71bc7a7ad?magazine_key=m0d4869e88bc0",
+      "image": "https://assets.st-note.com/production/uploads/images/251907092/rectangle_large_type_2_2f63ef2933b24e73e4a43898388d8a35.jpeg?width=1280"
+    },
+     {
+      "title": "【聖地巡礼】魔法少女育成計画(まほいく)第1期 聖地巡礼 (新潟県 上越市) feat.　高田世界館",
+      "url": "https://note.com/petal_of_lily/n/nd8a9c3ce40cd?magazine_key=m89d6ca1437f7"
+    },
+     {
+      "title": "【聖地巡礼】14年目の夏の『あの夏で待ってる』(なつまち)聖地巡礼①(長野県 軽井沢市・佐久市・大町市編)",
+      "url": "https://note.com/petal_of_lily/n/nb88c44119e7f?magazine_key=m89d6ca1437f7",
+      "image": "images/07_nb88c44119e7f.webp"
+    },{
+      "title": "【紀行】2026年夏　四国周遊旅行記③ 高知駅周辺編",
+      "url": "https://note.com/petal_of_lily/n/n88b326176aca?magazine_key=mc8420eb8615b",
+      "image": "images/14_masamunekun2016.webp"
+    }
+  ],
   "特撮": [
     {
       "title": "【聖地巡礼】円谷英二生誕の地・福島県須賀川市訪問レポート(福島県須賀川市)",
