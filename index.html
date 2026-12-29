@@ -57,17 +57,36 @@ footer{text-align:center;color:#8390a0;font-size:11px;padding:0 18px 24px}
 .latest-card a:hover{text-decoration:underline}
 .latest-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px;overflow-wrap:anywhere}
 .section-extra{margin-top:28px;padding-top:22px;border-top:2px solid var(--line)}
+.page-toc{margin:0 0 28px;padding:15px 16px;background:#f5f9fd;border:1px solid var(--line);border-radius:13px}
+.page-toc h2{font-size:18px;margin:0 0 10px}
+.toc-links{display:flex;flex-wrap:wrap;gap:9px}
+.toc-links a{display:inline-block;padding:9px 13px;border:1px solid #cbd9e8;border-radius:9px;background:#fff;color:#1763a6;font-weight:700;text-decoration:none}
+.toc-links a:hover{background:#e7f1fb;border-color:#8eb5d8;text-decoration:underline}
+.jump-target{scroll-margin-top:18px}
+html{scroll-behavior:smooth}
+@media(max-width:600px){.page-toc{padding:12px}.toc-links{display:grid;grid-template-columns:1fr 1fr;gap:7px}.toc-links a{font-size:14px;padding:9px 8px;text-align:center}}
+
 @media(max-width:600px){.genre-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.genre-button{min-height:210px;font-size:16px}.latest-grid{grid-template-columns:1fr}}
 </style></head><body><header><div><h1>聖地巡礼データベース</h1><p>このサイトはnote「アニメ・漫画聖地データベース　~オオサンショウウオと旅する聖地巡礼者~」(https://note.com/petal_of_lily)の記事をいろいろな観点から検索できるページです。</p><p style="font-size:11px;margin-top:7px">閲覧専用</p></div></header>
-<main><section class="panel"><div class="latest-section"><h2>最新記事</h2><p class="hint">最近更新した記事を表示しています。</p><div id="latestDirectory" class="latest-grid"></div></div><h2>① 日本地図から探す</h2><p class="hint">地図中の都道府県をクリックすると、その都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
+<main><section class="panel"><div class="latest-section"><h2>最新記事</h2><p class="hint">最近更新した記事を表示しています。</p><div id="latestDirectory" class="latest-grid"></div></div>
+<nav class="page-toc" aria-label="ページ内目次">
+  <h2>目次</h2>
+  <div class="toc-links">
+    <a href="#section-map">① 地図から探す</a>
+    <a href="#section-pref">② 都道府県名から探す</a>
+    <a href="#section-year">③ アニメの放送年から探す</a>
+    <a href="#section-genre">④ 聖地のジャンルから探す</a>
+  </div>
+</nav>
+<h2 id="section-map" class="jump-target">① 日本地図から探す</h2><p class="hint">地図中の都道府県をクリックすると、その都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。地図はドラッグで移動、マウスホイールで拡大・縮小、矢印キーでも移動できます。</p><div id="map"></div>
 <p class="note">地図データの出典：一般社団法人共同通信社「japan-choropleth」の都道府県ポリゴンデータを使用。
 国土交通省 国土数値情報「行政区域データ 2025年版」（CC BY 4.0）を加工したデータです。
 加工データ公開元：https://github.com/kyodo-official/japan-choropleth
-原典：国土交通省 国土数値情報「行政区域データ 2025年版」。</p><div class="pref-search" style="margin-top:28px;padding-top:22px;border-top:2px solid var(--line)"><h2>② 都道府県名から探す</h2><p class="hint">北から47都道府県を掲載しています。都道府県名をクリックすると、右側の「関連記事」にその都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。</p><div id="prefDirectory" class="region-grid"></div></div>
-<div class="section-extra"><h2>③ アニメの放送年から探す</h2>
+原典：国土交通省 国土数値情報「行政区域データ 2025年版」。</p><div class="pref-search" style="margin-top:28px;padding-top:22px;border-top:2px solid var(--line)"><h2 id="section-pref" class="jump-target">② 都道府県名から探す</h2><p class="hint">北から47都道府県を掲載しています。都道府県名をクリックすると、右側の「関連記事」にその都道府県が聖地となっているアニメの聖地巡礼記事を検索できます。</p><div id="prefDirectory" class="region-grid"></div></div>
+<div class="section-extra"><h2 id="section-year" class="jump-target">③ アニメの放送年から探す※現在整備中</h2>
 <p class="hint">アニメの放送年代から聖地巡礼記事を探せます。劇場版含めて続編がいくつか作られた作品はどの続編が放送された年からも探せます。漫画作品に関しては第１巻刊行年から検索できます。</p>
 <div id="yearDirectory" class="year-grid"></div></div>
-<div class="section-extra"><h2>④ 聖地のジャンルから探す</h2>
+<div class="section-extra"><h2 id="section-genre" class="jump-target">④ 聖地のジャンルから探す</h2>
 <p class="hint">聖地のジャンルを選択すると、右側の「関連記事」に該当する聖地巡礼記事が表示されます。</p>
 <div id="genreDirectory" class="genre-grid"></div></div>
 </section>
